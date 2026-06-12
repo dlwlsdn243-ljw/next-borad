@@ -1,0 +1,110 @@
+next.js (서버) <-> DB 연결
+
+- 설치 라이브러리
+npm i mysql2 => mysql DB 설치
+npm i axios => 비동기 통신 (fetch 내장함수를 사용하면 설치 안해도 됨.)
+
+- DB 구성완료 => 파일참조
+
+1. 폴더 구성
+    - app 내부에 생성
+    components > layout > Header / Footer
+    components > board > BoardList
+    data > data.ts(sample data 들어가 있음)
+    type > boardType.ts (boardType 정의할 파일)
+    
+    (라우팅을 위한 폴더) > page.tsx
+    api폴더 > DB연결 구문
+    lib폴더 > db.ts (DB설정 구문) (DB 정보)
+
+    - next-board 내부에 생성
+    .env.local > 시크릿 정보를 관리 (숨김파일)
+
+Header 메뉴
+글쓰기, 게시글보기
+
+글쓰기 > 등록하고나면 > 리스트로
+리스트 > 게시글마다 링크 > 클릭하면 상세페이지로
+상세페이지 > 수정클릭 > 수정페이지 > 완료 > 상세페이지
+상세페이지 > 삭제(기능 수행) > 리스트로
+
+- 리스트페이지
+- 글쓰기페이지 => input
+- 상세페이지
+- 수정페이지 => input
+
+2. layout 구성하기
+    => conponents > layout > Header.tsx / Footer.tsx 삽입 > 컴포넌트 작성
+
+3. data.ts => 샘플 데이터 넣기
+
+4. type.ts => 데이터 타입 선언
+
+- 라우팅 경로 설정
+    / => home
+    /board => boardList
+    /board/[id] => 상세페이지
+    /board/write => 글쓰기페이지
+    /board/[id]/modify => 수정페이지
+    삭제는 경로 필요 없음
+
+5. components > board > boardList.tsx 생성
+    => data.ts => BoardList 구성
+    => table > title 부분에 링크 생성 => 라우트 설정
+    => 하단 버튼 home(/) add(/board/write)
+
+
+==================================================================================================
+DB연결
+
+.env 파일 작성 규칙 : 환경변수를 관리하는 파일
+react에서는 변수명 REACT_APP_ 로 시작되어야 한다.
+
+next에서는 변수명 NEXT_PUBLIC_ 접두사가 필요
+변수명과 변수값 사이에는 공백 또는 따옴표("")가 존재해서는 안된다.
+변수명은 대문자로 쓰는것이 관계이다.
+
+파일은 프로젝트 폴더에 생성 => .env.local
+
+lid > db.ts 파일 생성
+    DB 설정 사항 작성
+    => .env.local 자동으로 호출
+    => .env.local 은 숨김파일로 git에 올라가지 않고 파일을 참조해서 사용
+    => api key, password, 서버URL 등등 숨겨야 되는 내용을 관리
+
+api 경로 => 서버로 DB 자료를 요청 /api/board
+- boardList => /api/board
+    api > board > route.ts(정해진 파일)
+
+- boardDetail => /api/board/[id]
+    api > board > [id] > route.ts(정해진 파일)
+
+==================================================================================================
+
+6. components > board > BoardList => /api/board => method GET (요청)
+    => 구성한 샘플데이터 => 서버의 요청으로 변경
+    => useEffect() api로 서버에 boardList요청 => 출력
+
+7. board > write > page.tsx 글쓰기 페이지 => /board/write
+    => 컴포넌트 생성
+    => /api/board => method POST (등록)
+    => useState() 입력값을 board 객체로 생성 => 비동기 전송
+    => /api/board => method POST (등록)
+
+8. board > [id] > page.tsx 상세페이지 => /board/[id]
+    => 컴포넌트 생성
+    => /api/board/[id] => method GET (요청)
+    => useEffect()로 가져온 게시글 => 출력
+
+9. board > [id] > modify > pahe.tsx 수정 페이지
+    => 컴포넌트 생성
+    => /api/board/[id] => method GET(요청)
+    => useEffect() 가져온 게시글 => 출력
+    => 입력한 값을 useState로 구성하여 수정 객체 생성 => api로 전송
+    => /api/board/[id] => method PUT (수정)
+    => 하단 완료 페이지에 onClick으로 실행
+
+10. 삭제버튼 구현
+    => 상세페이지 하단에서 함수로 구현
+    => 삭제버튼에 onClick으로 실행
+    => /api/board/[id] => method DELETE (삭제)
